@@ -32,31 +32,17 @@ function main(config) {
 
   const stripInlineIgnoreCase = (pattern) => pattern.replace(/\(\?i\)/g, "");
   const toJsRegex = (pattern) => new RegExp(stripInlineIgnoreCase(pattern), "i");
-  const proRegex = /Pro/i;
-  const toProGroupName = (regionName) => `${regionName}Pro`;
-  const toProRegionFilter = (regionFilter) => {
-    const regionBody = stripInlineIgnoreCase(regionFilter);
-    return `(?i)(Pro.*(${regionBody})|(${regionBody}).*Pro)`;
-  };
-  const isProNode = (proxy) => proxy && proxy.name && proRegex.test(proxy.name);
 
   const availableRegions = [];
-  const availableProRegions = [];
   const regionAndOther = [];
 
   for (const [regionName, regionConfig] of Object.entries(regionFilters)) {
     const regex = toJsRegex(regionConfig.filter);
     const matchedProxies = allProxies.filter((proxy) => proxy && proxy.name && regex.test(proxy.name));
-    const proProxies = matchedProxies.filter((proxy) => isProNode(proxy));
 
     if (matchedProxies.length > 0) {
       availableRegions.push(regionName);
       regionAndOther.push(regionName);
-    }
-    if (proProxies.length > 0) {
-      const proGroupName = toProGroupName(regionName);
-      availableProRegions.push(proGroupName);
-      regionAndOther.push(proGroupName);
     }
   }
 
@@ -193,19 +179,6 @@ function main(config) {
         icon: regionConfig.icon,
         "include-all": true,
         filter: regionConfig.filter,
-        type: "url-test",
-        interval: 300,
-        tolerance: 50
-      });
-    }
-
-    const proGroupName = toProGroupName(regionName);
-    if (availableProRegions.includes(proGroupName)) {
-      proxyGroups.push({
-        name: proGroupName,
-        icon: regionConfig.icon,
-        "include-all": true,
-        filter: toProRegionFilter(regionConfig.filter),
         type: "url-test",
         interval: 300,
         tolerance: 50
