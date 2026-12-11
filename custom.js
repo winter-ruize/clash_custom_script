@@ -108,12 +108,10 @@ function main(config) {
     .join("|");
   const otherRegex = new RegExp(excludePatternBody, "i");
   const otherProxies = allProxies.filter((proxy) =>
-    proxy && proxy.name && !otherRegex.test(getRegionMatchName(proxy.name))
+    proxy && typeof proxy.name === "string" && proxy.name.trim() && !otherRegex.test(getRegionMatchName(proxy.name))
   );
   const hasOtherNodes = otherProxies.length > 0;
-  if (hasOtherNodes) {
-    addProtocolGroups("其他节点", otherProxies, "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png");
-  }
+  if (hasOtherNodes) nodeGroupNames.push("其他节点");
 
   const pick = (items) => {
     const validGroupNames = new Set([
@@ -235,6 +233,17 @@ function main(config) {
 
   for (const groups of protocolGroupsByRegion.values()) {
     proxyGroups.push(...groups);
+  }
+
+  if (hasOtherNodes) {
+    proxyGroups.push({
+      name: "其他节点",
+      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png",
+      type: "url-test",
+      proxies: [...new Set(otherProxies.map((proxy) => proxy.name))],
+      interval: 300,
+      tolerance: 50
+    });
   }
 
   config["proxy-groups"] = proxyGroups;
