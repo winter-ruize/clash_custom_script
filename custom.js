@@ -86,14 +86,16 @@ function main(config) {
       if (!groupedNodes.has(groupName)) groupedNodes.set(groupName, new Set());
       groupedNodes.get(groupName).add(proxy.name);
     }
-    const groups = Array.from(groupedNodes, ([name, names]) => ({
-      name,
-      icon,
-      type: "url-test",
-      proxies: [...names],
-      interval: 300,
-      tolerance: 50
-    }));
+    const groups = Array.from(groupedNodes, ([name, names]) => {
+      const isHigh = name.endsWith("高倍");
+      return {
+        name,
+        icon,
+        type: isHigh ? "select" : "url-test",
+        proxies: [...names],
+        ...(isHigh ? {} : { interval: 300, tolerance: 50 })
+      };
+    });
     protocolGroupsByRegion.set(regionName, groups);
     nodeGroupNames.push(...groups.map((group) => group.name));
   };
