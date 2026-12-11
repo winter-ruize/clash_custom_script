@@ -133,7 +133,6 @@ function main(config) {
   const policyProxyOptions = pick(["自动选择", ...nodeGroupNames, "手动切换", "DIRECT"]);
   const proxyFirstOptions = pick(["节点选择", "自动选择", ...nodeGroupNames, "手动切换", "DIRECT"]);
   const directFirstOptions = pick(["DIRECT", "节点选择", "自动选择", ...nodeGroupNames, "手动切换"]);
-  const gameOptions = pick(["节点选择", "自动选择", "DIRECT", ...nodeGroupNames, "手动切换"]);
 
   const proxyGroups = [
     {
@@ -185,7 +184,7 @@ function main(config) {
       name: "游戏平台",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Game.png",
       type: "select",
-      proxies: gameOptions
+      proxies: proxyFirstOptions
     },
     {
       name: "奈飞视频",
