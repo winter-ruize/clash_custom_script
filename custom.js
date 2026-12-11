@@ -247,10 +247,8 @@ function main(config) {
     proxyGroups.push({
       name: "其他节点",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png",
-      type: "url-test",
-      proxies: [...new Set(otherProxies.map((proxy) => proxy.name))],
-      interval: 300,
-      tolerance: 50
+      type: "select",
+      proxies: [...new Set(otherProxies.map((proxy) => proxy.name))]
     });
   }
 
