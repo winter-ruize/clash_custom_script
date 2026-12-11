@@ -54,21 +54,35 @@ function main(config) {
   const hasOtherNodes = otherProxies.length > 0;
   if (hasOtherNodes) regionAndOther.push("其他节点");
 
+  // 按节点实际 type 生成协议组，不依赖节点名称中的协议关键字。
+  const protocolNodes = new Map();
+  for (const proxy of allProxies) {
+    if (!proxy || typeof proxy.name !== "string" || !proxy.name || typeof proxy.type !== "string") continue;
+    const protocol = proxy.type.trim().toLowerCase();
+    if (!protocol) continue;
+    if (!protocolNodes.has(protocol)) protocolNodes.set(protocol, new Set());
+    protocolNodes.get(protocol).add(proxy.name);
+  }
+  const nodeGroupNames = [
+    ...regionAndOther,
+    ...Array.from(protocolNodes.keys(), (protocol) => `${protocol}节点`)
+  ];
+
   const pick = (items) => {
     const validGroupNames = new Set([
       "节点选择",
       "自动选择",
       "手动切换",
       "DIRECT",
-      ...regionAndOther
+      ...nodeGroupNames
     ]);
     return [...new Set(items)].filter((item) => validGroupNames.has(item));
   };
 
-  const policyProxyOptions = pick(["自动选择", ...regionAndOther, "手动切换", "DIRECT"]);
-  const proxyFirstOptions = pick(["节点选择", "自动选择", ...regionAndOther, "手动切换", "DIRECT"]);
-  const directFirstOptions = pick(["DIRECT", "节点选择", "自动选择", ...regionAndOther, "手动切换"]);
-  const gameOptions = pick(["节点选择", "自动选择", "DIRECT", ...regionAndOther, "手动切换"]);
+  const policyProxyOptions = pick(["自动选择", ...nodeGroupNames, "手动切换", "DIRECT"]);
+  const proxyFirstOptions = pick(["节点选择", "自动选择", ...nodeGroupNames, "手动切换", "DIRECT"]);
+  const directFirstOptions = pick(["DIRECT", "节点选择", "自动选择", ...nodeGroupNames, "手动切换"]);
+  const gameOptions = pick(["节点选择", "自动选择", "DIRECT", ...nodeGroupNames, "手动切换"]);
 
   const proxyGroups = [
     {
@@ -76,7 +90,7 @@ function main(config) {
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png",
       "include-all": true,
       type: "select",
-      proxies: pick(["节点选择", "自动选择", "手动切换", ...regionAndOther])
+      proxies: pick(["节点选择", "自动选择", "手动切换", ...nodeGroupNames])
     },
     {
       name: "节点选择",
@@ -193,6 +207,17 @@ function main(config) {
       "include-all": true,
       "exclude-filter": `(?i)${excludePatternBody}`,
       type: "url-test",
+      interval: 300,
+      tolerance: 50
+    });
+  }
+
+  for (const [protocol, names] of protocolNodes) {
+    proxyGroups.push({
+      name: `${protocol}节点`,
+      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png",
+      type: "url-test",
+      proxies: [...names],
       interval: 300,
       tolerance: 50
     });
