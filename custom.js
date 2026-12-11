@@ -62,6 +62,12 @@ function main(config) {
     return false;
   };
 
+  // 自动选择仅使用非高倍节点；无可选节点时拒绝连接，仍可手动切换。
+  const autoProxyNames = [...new Set(allProxies
+    .filter((proxy) => proxy && typeof proxy.name === "string" && proxy.name.trim() &&
+      !isHighMultiplier(getRegionMatchName(proxy.name)))
+    .map((proxy) => proxy.name))];
+
   const nodeGroupNames = [];
   const protocolGroupsByRegion = new Map();
 
@@ -147,7 +153,7 @@ function main(config) {
       name: "自动选择",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png",
       type: "url-test",
-      "include-all": true,
+      proxies: autoProxyNames.length > 0 ? autoProxyNames : ["REJECT"],
       interval: 300,
       tolerance: 50
     },
