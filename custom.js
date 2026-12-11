@@ -44,7 +44,7 @@ function main(config) {
 
   const stripInlineIgnoreCase = (pattern) => pattern.replace(/\(\?i\)/g, "");
   const toJsRegex = (pattern) => new RegExp(stripInlineIgnoreCase(pattern), "i");
-  // 仅在地区判断时忽略网址及裸域名，避免其中的 US、JP 等触发误匹配。
+  // 分类时忽略网址及裸域名，避免其中的地区或标签信息触发误匹配。
   const getRegionMatchName = (name) => typeof name === "string"
     ? name
       .replace(/https?\\?:\/\/\S+/gi, " ")
@@ -54,18 +54,21 @@ function main(config) {
   const nodeGroupNames = [];
   const protocolGroupsByRegion = new Map();
 
-  // 在每个地区内按实际 type 分类，例如“香港节点anytls”。
+  // 按地区、实际 type 和家宽/高倍标记分类，四种标记组合分别成组。
   const addProtocolGroups = (regionName, proxies, icon) => {
-    const protocolNodes = new Map();
+    const groupedNodes = new Map();
     for (const proxy of proxies) {
       if (!proxy || typeof proxy.name !== "string" || !proxy.name || typeof proxy.type !== "string") continue;
       const protocol = proxy.type.trim().toLowerCase();
       if (!protocol) continue;
-      if (!protocolNodes.has(protocol)) protocolNodes.set(protocol, new Set());
-      protocolNodes.get(protocol).add(proxy.name);
+      const matchName = getRegionMatchName(proxy.name);
+      const tags = ["家宽", "高倍"].filter((tag) => matchName.includes(tag)).join("");
+      const groupName = `${regionName}${protocol}${tags}`;
+      if (!groupedNodes.has(groupName)) groupedNodes.set(groupName, new Set());
+      groupedNodes.get(groupName).add(proxy.name);
     }
-    const groups = Array.from(protocolNodes, ([protocol, names]) => ({
-      name: `${regionName}${protocol}`,
+    const groups = Array.from(groupedNodes, ([name, names]) => ({
+      name,
       icon,
       type: "url-test",
       proxies: [...names],
