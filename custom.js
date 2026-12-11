@@ -1,7 +1,11 @@
 function main(config) {
   // 过滤订阅提示条目；其他提示可在此追加明确的名称规则。
   const noticeNodePatterns = [
-    /^\s*支持\s*AI\s*[:：]/i
+    /^\s*支持\s*AI\s*[:：]/i,
+    /(?:剩余(?:可用)?流量|流量剩余|可用流量|已用流量|总流量|流量重置(?:时间|日期))\s*(?:[:：=]|\d|$)/,
+    /(?:到期时间|到期日期|过期时间|过期日期|(?:套餐|订阅)到期(?:时间|日期)?)\s*(?:[:：=]|\d|$)/,
+    /(?:官网地址|官网网址|官方网站|官方地址)\s*(?:[:：=]|https?:\/\/|$)/i,
+    /官网\s*(?:[:：=]|https?:\/\/)/i
   ];
   const allProxies = (config.proxies || []).filter((proxy) =>
     !proxy || typeof proxy.name !== "string" ||
