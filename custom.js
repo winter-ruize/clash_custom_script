@@ -133,6 +133,13 @@ function main(config) {
   const policyProxyOptions = pick(["自动选择", ...nodeGroupNames, "手动切换", "DIRECT"]);
   const proxyFirstOptions = pick(["节点选择", "自动选择", ...nodeGroupNames, "手动切换", "DIRECT"]);
   const directFirstOptions = pick(["DIRECT", "节点选择", "自动选择", ...nodeGroupNames, "手动切换"]);
+  // AI 默认选择现有美国分组，优先非高倍；没有美国分组时沿用代理优先选项。
+  const usGroupNames = (protocolGroupsByRegion.get("美国节点") || []).map((group) => group.name);
+  const aiProxyOptions = pick([
+    ...usGroupNames.filter((name) => !name.endsWith("高倍")),
+    ...usGroupNames.filter((name) => name.endsWith("高倍")),
+    ...proxyFirstOptions
+  ]);
 
   const proxyGroups = [
     {
@@ -172,7 +179,7 @@ function main(config) {
       name: "AI节点",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Bot.png",
       type: "select",
-      proxies: proxyFirstOptions
+      proxies: aiProxyOptions
     },
     {
       name: "油管视频",
