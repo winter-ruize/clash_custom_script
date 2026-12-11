@@ -2,7 +2,7 @@ function main(config) {
   // 获取所有代理节点
   const allProxies = config.proxies || [];
 
-  // 地区过滤规则：会根据订阅内实际节点动态生成地区组，避免空分组。
+  // 地区匹配规则：按订阅内实际节点生成“地区 + 协议”分组，避免空分组。
   const regionFilters = {
     "美国节点": {
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png",
@@ -33,7 +33,6 @@ function main(config) {
   const stripInlineIgnoreCase = (pattern) => pattern.replace(/\(\?i\)/g, "");
   const toJsRegex = (pattern) => new RegExp(stripInlineIgnoreCase(pattern), "i");
 
-  const availableRegions = [];
   const nodeGroupNames = [];
   const protocolGroupsByRegion = new Map();
 
@@ -64,8 +63,6 @@ function main(config) {
     const matchedProxies = allProxies.filter((proxy) => proxy && proxy.name && regex.test(proxy.name));
 
     if (matchedProxies.length > 0) {
-      availableRegions.push(regionName);
-      nodeGroupNames.push(regionName);
       addProtocolGroups(regionName, matchedProxies, regionConfig.icon);
     }
   }
@@ -77,7 +74,6 @@ function main(config) {
   const otherProxies = allProxies.filter((proxy) => proxy && proxy.name && !otherRegex.test(proxy.name));
   const hasOtherNodes = otherProxies.length > 0;
   if (hasOtherNodes) {
-    nodeGroupNames.push("其他节点");
     addProtocolGroups("其他节点", otherProxies, "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png");
   }
 
@@ -199,32 +195,8 @@ function main(config) {
     }
   ];
 
-  for (const [regionName, regionConfig] of Object.entries(regionFilters)) {
-    if (availableRegions.includes(regionName)) {
-      proxyGroups.push({
-        name: regionName,
-        icon: regionConfig.icon,
-        "include-all": true,
-        filter: regionConfig.filter,
-        type: "url-test",
-        interval: 300,
-        tolerance: 50
-      });
-      proxyGroups.push(...protocolGroupsByRegion.get(regionName));
-    }
-  }
-
-  if (hasOtherNodes) {
-    proxyGroups.push({
-      name: "其他节点",
-      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png",
-      "include-all": true,
-      "exclude-filter": `(?i)${excludePatternBody}`,
-      type: "url-test",
-      interval: 300,
-      tolerance: 50
-    });
-    proxyGroups.push(...protocolGroupsByRegion.get("其他节点"));
+  for (const groups of protocolGroupsByRegion.values()) {
+    proxyGroups.push(...groups);
   }
 
   config["proxy-groups"] = proxyGroups;
