@@ -474,7 +474,6 @@ function main(config) {
   };
   config["rules"] = [
     "DOMAIN-SUFFIX,agentrouter.org,节点选择",
-    "DOMAIN-SUFFIX,mix.1steam.one,手动切换",
     "RULE-SET,LocalAreaNetwork,全球直连",
     "RULE-SET,UnBan,全球直连",
     "RULE-SET,GoogleServer,谷歌服务",
