@@ -16,10 +16,6 @@ function main(config) {
 
   // 地区匹配规则：按订阅内实际节点生成“地区 + 协议”分组，避免空分组。
   const regionFilters = {
-    "美国节点": {
-      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png",
-      filter: "(?i)美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States"
-    },
     "香港节点": {
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png",
       filter: "(?i)港|HK|hk|Hong Kong|HongKong|hongkong"
@@ -27,6 +23,10 @@ function main(config) {
     "台湾节点": {
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Taiwan.png",
       filter: "(?i)台|新北|彰化|TW|Taiwan"
+    },
+    "美国节点": {
+      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png",
+      filter: "(?i)美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States"
     },
     "狮城节点": {
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png",
