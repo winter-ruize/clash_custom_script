@@ -51,6 +51,17 @@ function main(config) {
       .replace(/(^|[^a-z0-9_.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?![a-z0-9_.-])(?::\d+)?(?:[/?#]\S*)?/gi, "$1 ")
     : "";
 
+  const isHighMultiplier = (name) => {
+    if (name.includes("高倍")) return true;
+    // 只识别完整倍率标记，避免将节点编号或低倍率的小数部分误判为高倍。
+    const multiplierPattern = /(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)\s*[x×](?=$|[^a-z0-9.])/gi;
+    let match;
+    while ((match = multiplierPattern.exec(name)) !== null) {
+      if (Number(match[1]) > 1) return true;
+    }
+    return false;
+  };
+
   const nodeGroupNames = [];
   const protocolGroupsByRegion = new Map();
 
@@ -62,7 +73,9 @@ function main(config) {
       const protocol = proxy.type.trim().toLowerCase();
       if (!protocol) continue;
       const matchName = getRegionMatchName(proxy.name);
-      const tags = ["家宽", "高倍"].filter((tag) => matchName.includes(tag)).join("");
+      const isHome = matchName.includes("家宽");
+      const isHigh = isHighMultiplier(matchName);
+      const tags = `${isHome ? "家宽" : ""}${isHigh ? "高倍" : ""}`;
       const groupName = `${regionName}${protocol}${tags}`;
       if (!groupedNodes.has(groupName)) groupedNodes.set(groupName, new Set());
       groupedNodes.get(groupName).add(proxy.name);
