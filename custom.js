@@ -1,6 +1,14 @@
 function main(config) {
-  // 获取所有代理节点
-  const allProxies = config.proxies || [];
+  // 过滤订阅提示条目；其他提示可在此追加明确的名称规则。
+  const noticeNodePatterns = [
+    /^\s*支持\s*AI\s*[:：]/i
+  ];
+  const allProxies = (config.proxies || []).filter((proxy) =>
+    !proxy || typeof proxy.name !== "string" ||
+    !noticeNodePatterns.some((pattern) => pattern.test(proxy.name))
+  );
+  // 同步源节点列表，避免 include-all 分组再次纳入提示条目。
+  if (Array.isArray(config.proxies)) config.proxies = allProxies;
 
   // 地区匹配规则：按订阅内实际节点生成“地区 + 协议”分组，避免空分组。
   const regionFilters = {
