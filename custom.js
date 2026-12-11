@@ -34,7 +34,30 @@ function main(config) {
   const toJsRegex = (pattern) => new RegExp(stripInlineIgnoreCase(pattern), "i");
 
   const availableRegions = [];
-  const regionAndOther = [];
+  const nodeGroupNames = [];
+  const protocolGroupsByRegion = new Map();
+
+  // 在每个地区内按实际 type 分类，例如“香港节点anytls”。
+  const addProtocolGroups = (regionName, proxies, icon) => {
+    const protocolNodes = new Map();
+    for (const proxy of proxies) {
+      if (!proxy || typeof proxy.name !== "string" || !proxy.name || typeof proxy.type !== "string") continue;
+      const protocol = proxy.type.trim().toLowerCase();
+      if (!protocol) continue;
+      if (!protocolNodes.has(protocol)) protocolNodes.set(protocol, new Set());
+      protocolNodes.get(protocol).add(proxy.name);
+    }
+    const groups = Array.from(protocolNodes, ([protocol, names]) => ({
+      name: `${regionName}${protocol}`,
+      icon,
+      type: "url-test",
+      proxies: [...names],
+      interval: 300,
+      tolerance: 50
+    }));
+    protocolGroupsByRegion.set(regionName, groups);
+    nodeGroupNames.push(...groups.map((group) => group.name));
+  };
 
   for (const [regionName, regionConfig] of Object.entries(regionFilters)) {
     const regex = toJsRegex(regionConfig.filter);
@@ -42,7 +65,8 @@ function main(config) {
 
     if (matchedProxies.length > 0) {
       availableRegions.push(regionName);
-      regionAndOther.push(regionName);
+      nodeGroupNames.push(regionName);
+      addProtocolGroups(regionName, matchedProxies, regionConfig.icon);
     }
   }
 
@@ -52,21 +76,10 @@ function main(config) {
   const otherRegex = new RegExp(excludePatternBody, "i");
   const otherProxies = allProxies.filter((proxy) => proxy && proxy.name && !otherRegex.test(proxy.name));
   const hasOtherNodes = otherProxies.length > 0;
-  if (hasOtherNodes) regionAndOther.push("其他节点");
-
-  // 按节点实际 type 生成协议组，不依赖节点名称中的协议关键字。
-  const protocolNodes = new Map();
-  for (const proxy of allProxies) {
-    if (!proxy || typeof proxy.name !== "string" || !proxy.name || typeof proxy.type !== "string") continue;
-    const protocol = proxy.type.trim().toLowerCase();
-    if (!protocol) continue;
-    if (!protocolNodes.has(protocol)) protocolNodes.set(protocol, new Set());
-    protocolNodes.get(protocol).add(proxy.name);
+  if (hasOtherNodes) {
+    nodeGroupNames.push("其他节点");
+    addProtocolGroups("其他节点", otherProxies, "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png");
   }
-  const nodeGroupNames = [
-    ...regionAndOther,
-    ...Array.from(protocolNodes.keys(), (protocol) => `${protocol}节点`)
-  ];
 
   const pick = (items) => {
     const validGroupNames = new Set([
@@ -197,6 +210,7 @@ function main(config) {
         interval: 300,
         tolerance: 50
       });
+      proxyGroups.push(...protocolGroupsByRegion.get(regionName));
     }
   }
 
@@ -210,17 +224,7 @@ function main(config) {
       interval: 300,
       tolerance: 50
     });
-  }
-
-  for (const [protocol, names] of protocolNodes) {
-    proxyGroups.push({
-      name: `${protocol}节点`,
-      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png",
-      type: "url-test",
-      proxies: [...names],
-      interval: 300,
-      tolerance: 50
-    });
+    proxyGroups.push(...protocolGroupsByRegion.get("其他节点"));
   }
 
   config["proxy-groups"] = proxyGroups;
