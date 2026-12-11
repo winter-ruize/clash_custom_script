@@ -232,7 +232,7 @@ function main(config) {
       name: "漏网之鱼",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Final.png",
       type: "select",
-      proxies: proxyFirstOptions
+      proxies: directFirstOptions
     }
   ];
 
