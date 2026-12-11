@@ -44,11 +44,11 @@ function main(config) {
 
   const stripInlineIgnoreCase = (pattern) => pattern.replace(/\(\?i\)/g, "");
   const toJsRegex = (pattern) => new RegExp(stripInlineIgnoreCase(pattern), "i");
-  // 仅在地区判断时忽略网址及官网裸域名，避免其中的 US、JP 等触发误匹配。
+  // 仅在地区判断时忽略网址及裸域名，避免其中的 US、JP 等触发误匹配。
   const getRegionMatchName = (name) => typeof name === "string"
     ? name
-      .replace(/(?:官网(?:地址|网址)?|官方网站|官方地址)\s*[:：=]?\s*(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?![a-z0-9.-])(?::\d+)?(?:[/?#]\S*)?/gi, " ")
-      .replace(/(?:https?\\?:\/\/|www\.)\S+/gi, " ")
+      .replace(/https?\\?:\/\/\S+/gi, " ")
+      .replace(/(^|[^a-z0-9_.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?![a-z0-9_.-])(?::\d+)?(?:[/?#]\S*)?/gi, "$1 ")
     : "";
 
   const nodeGroupNames = [];
