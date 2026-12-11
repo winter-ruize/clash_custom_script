@@ -44,6 +44,10 @@ function main(config) {
 
   const stripInlineIgnoreCase = (pattern) => pattern.replace(/\(\?i\)/g, "");
   const toJsRegex = (pattern) => new RegExp(stripInlineIgnoreCase(pattern), "i");
+  // 仅在地区判断时忽略网址，避免域名或路径中的 US、JP 等触发误匹配。
+  const getRegionMatchName = (name) => typeof name === "string"
+    ? name.replace(/(?:https?\\?:\/\/|www\.)\S+/gi, " ")
+    : "";
 
   const nodeGroupNames = [];
   const protocolGroupsByRegion = new Map();
@@ -72,7 +76,9 @@ function main(config) {
 
   for (const [regionName, regionConfig] of Object.entries(regionFilters)) {
     const regex = toJsRegex(regionConfig.filter);
-    const matchedProxies = allProxies.filter((proxy) => proxy && proxy.name && regex.test(proxy.name));
+    const matchedProxies = allProxies.filter((proxy) =>
+      proxy && proxy.name && regex.test(getRegionMatchName(proxy.name))
+    );
 
     if (matchedProxies.length > 0) {
       addProtocolGroups(regionName, matchedProxies, regionConfig.icon);
@@ -83,7 +89,9 @@ function main(config) {
     .map((regionConfig) => stripInlineIgnoreCase(regionConfig.filter))
     .join("|");
   const otherRegex = new RegExp(excludePatternBody, "i");
-  const otherProxies = allProxies.filter((proxy) => proxy && proxy.name && !otherRegex.test(proxy.name));
+  const otherProxies = allProxies.filter((proxy) =>
+    proxy && proxy.name && !otherRegex.test(getRegionMatchName(proxy.name))
+  );
   const hasOtherNodes = otherProxies.length > 0;
   if (hasOtherNodes) {
     addProtocolGroups("其他节点", otherProxies, "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png");
