@@ -479,6 +479,11 @@ function main(config) {
     "RULE-SET,GoogleServer,谷歌服务",
     "RULE-SET,GoogleFCM,谷歌FCM",
     "RULE-SET,GoogleCN,全球直连",
+    // Steam 的目录查询和客户端连接跟随下载流量，商店和社区仍走游戏平台。
+    "DOMAIN,api.steampowered.com,全球直连",
+    "DOMAIN-SUFFIX,steamserver.net,全球直连",
+    // SteamCN 未收录这个备用下载域名，仅匹配 SteamPipe。
+    "DOMAIN,steampipe.akamaized.net,全球直连",
     "RULE-SET,SteamCN,全球直连",
     "RULE-SET,Bing,全球直连",
     "RULE-SET,OneDrive,全球直连",
