@@ -179,6 +179,12 @@ function main(config) {
       proxies: proxyFirstOptions
     },
     {
+      name: "谷歌FCM",
+      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Google_Search.png",
+      type: "select",
+      proxies: proxyFirstOptions
+    },
+    {
       name: "AI节点",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Bot.png",
       type: "select",
@@ -223,12 +229,6 @@ function main(config) {
     {
       name: "国内媒体",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/DomesticMedia.png",
-      type: "select",
-      proxies: directFirstOptions
-    },
-    {
-      name: "谷歌FCM",
-      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Google_Search.png",
       type: "select",
       proxies: directFirstOptions
     },

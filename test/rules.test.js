@@ -36,6 +36,16 @@ test("美国缩写兼容大小写、编号、分隔符及中文标签", () => {
   assert.equal(options.get("AI节点")[0], "美国节点ss");
 });
 
+test("谷歌FCM 紧跟谷歌服务，选项一致且默认使用节点选择", () => {
+  const googleIndex = groups.findIndex(group => group.name === "谷歌服务");
+  assert.notEqual(googleIndex, -1);
+  const fcm = groups[googleIndex + 1];
+  assert.equal(fcm.name, "谷歌FCM");
+  assert.equal(fcm.type, "select");
+  assert.equal(fcm.proxies[0], "节点选择");
+  assert.deepEqual(fcm.proxies, groups[googleIndex].proxies);
+});
+
 test("TikTok 与 AI 节点使用相同的美国优先顺序，无美国节点时回退到节点选择", () => {
   const group = groups.find(group => group.name === "TikTok");
   assert.equal(group?.type, "select");
