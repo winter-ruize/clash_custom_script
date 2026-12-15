@@ -15,6 +15,27 @@ function position(rule) {
   return index;
 }
 
+function groupOptions(names) {
+  const result = main({ proxies: names.map(name => ({ name, type: "ss" })) });
+  return new Map(result["proxy-groups"].map(group => [group.name, group.proxies]));
+}
+
+test("英文单词中的 us 不生成美国分组或改变 AI 默认选择", () => {
+  const options = groupOptions(["Australia Sydney", "Russia-1", "Usage", "香港 Hysteria Plus"]);
+  assert.ok(!options.has("美国节点ss"));
+  assert.deepEqual([...options.get("其他节点")], ["Australia Sydney", "Russia-1", "Usage"]);
+  assert.deepEqual([...options.get("香港节点ss")], ["香港 Hysteria Plus"]);
+  assert.equal(options.get("AI节点")[0], "节点选择");
+});
+
+test("美国缩写兼容大小写、编号、分隔符及中文标签", () => {
+  const names = ["US", "us01", "🇺🇸US_02", "[USA] 03", "线路-US节点", "United States", "洛杉矶"];
+  const options = groupOptions(names);
+  assert.deepEqual([...options.get("美国节点ss")], names);
+  assert.ok(!options.has("其他节点"));
+  assert.equal(options.get("AI节点")[0], "美国节点ss");
+});
+
 test("规则引用有效，规则集和缓存路径没有重复或遗漏", () => {
   const policies = new Set(groups.map(group => group.name));
   const references = new Set();
