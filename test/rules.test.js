@@ -84,14 +84,44 @@ test("专用分组先于覆盖相同服务的通用规则", () => {
   assert.ok(position("RULE-SET,geosite-netflix,奈飞视频") < position("RULE-SET,acl-ProxyMedia,国外媒体"));
 });
 
-test("SteamCN 优先，Steam 与游戏下载清单的交集直连，其余 Steam 走游戏平台", () => {
+test("SteamCN 和下载交集优先直连，连接服务器先于通用 Steam 规则", () => {
   const downloads = "geosite-category-game-platforms-download";
   assert.match(providers[downloads].url, /\/geosite\/category-game-platforms-download\.mrs$/);
   const intersection = position(`AND,((RULE-SET,geosite-steam),(RULE-SET,${downloads})),全球直连`);
   assert.ok(position("RULE-SET,acl-SteamCN,全球直连") < intersection);
-  assert.ok(intersection < position("RULE-SET,geosite-steam,游戏平台"));
+  const connection = rules.findIndex(rule => rule.endsWith(",Steam 连接"));
+  assert.ok(intersection < connection && connection < position("RULE-SET,geosite-steam,游戏平台"));
   assert.ok(!rules.some(rule => rule.startsWith(`RULE-SET,${downloads},`)));
-  assert.ok(!rules.some(rule => /^DOMAIN[^,]*,[^,]*steam/i.test(rule)));
+});
+
+test("Steam 连接默认跟随全球直连，可切回游戏平台，仅匹配 cmp 和 ext 连接主机", () => {
+  const group = groups.find(group => group.name === "Steam 连接");
+  assert.equal(group.type, "select");
+  assert.deepEqual([...group.proxies], ["全球直连", "游戏平台"]);
+
+  const connections = rules.filter(rule => rule.endsWith(",Steam 连接"));
+  assert.equal(connections.length, 1);
+  const [rule] = connections;
+  assert.match(rule, /^DOMAIN-REGEX,/);
+  // 保留对额外 Steam 域名例外的限制，尤其是 API 和整个 steamserver.net 后缀。
+  assert.deepEqual(rules.filter(item => /^DOMAIN[^,]*,[^,]*steam/i.test(item)), connections);
+  const pattern = new RegExp(rule.split(",")[1]);
+  for (const host of ["cmp2-tyo3.steamserver.net", "ext1-sea1.steamserver.net", "ext12-hkg10.steamserver.net"]) {
+    assert.match(host, pattern);
+  }
+  for (const host of [
+    "api.steampowered.com", "cm1-hkg1.cm.steampowered.com", "steampipe.akamaized.net",
+    "steamserver.net", "cm1.steamserver.net", "cmp-tyo3.steamserver.net", "ext1-sea.steamserver.net",
+    "x.cmp2-tyo3.steamserver.net", "ext1-sea1.steamserver.net.example.org", "ext1-sea1xsteamserverxnet"
+  ]) {
+    assert.doesNotMatch(host, pattern);
+  }
+});
+
+test("保留订阅的 DNS 设置，未配置时不新增 DNS", () => {
+  const dns = { enable: true, "enhanced-mode": "fake-ip", "direct-nameserver": ["223.5.5.5"] };
+  assert.deepEqual(main({ dns: structuredClone(dns) }).dns, dns);
+  assert.ok(!("dns" in config));
 });
 
 test("保留用户例外、国内 IP 解析及默认直连兜底", () => {

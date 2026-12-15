@@ -197,6 +197,12 @@ function main(config) {
       proxies: proxyFirstOptions
     },
     {
+      name: "Steam 连接",
+      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Steam.png",
+      type: "select",
+      proxies: ["全球直连", "游戏平台"]
+    },
+    {
       name: "奈飞视频",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Netflix.png",
       type: "select",
@@ -325,6 +331,8 @@ function main(config) {
   const steam = registerSite("steam");
   const gameDownloads = registerSite("category-game-platforms-download");
   rules.push(`AND,((RULE-SET,${steam}),(RULE-SET,${gameDownloads})),全球直连`);
+  // 仅分出 cmp、ext 连接服务器。cm.steampowered.com 仍由 SteamCN 直连。
+  rules.push("DOMAIN-REGEX,^(cmp|ext)[0-9]+-[a-z]{3}[0-9]+\\.steamserver\\.net$,Steam 连接");
   routeSet(steam, "游戏平台");
 
   site("epicgames", "游戏平台");
