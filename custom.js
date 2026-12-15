@@ -200,7 +200,7 @@ function main(config) {
       name: "Steam 连接",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Steam.png",
       type: "select",
-      proxies: ["全球直连", "游戏平台"]
+      proxies: ["DIRECT", "游戏平台"]
     },
     {
       name: "奈飞视频",
@@ -231,12 +231,6 @@ function main(config) {
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png",
       type: "select",
       proxies: directFirstOptions
-    },
-    {
-      name: "全球直连",
-      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Direct.png",
-      type: "select",
-      proxies: ["DIRECT", "节点选择", "自动选择"]
     },
     {
       name: "漏网之鱼",
@@ -296,9 +290,9 @@ function main(config) {
     routeSet(registerSet(`acl-${name}`, `${acl}/${file}`, "classical", format), policy);
   };
 
-  site("private", "全球直连");
-  ip("private", "全球直连");
-  aclService("UnBan.list", "全球直连");
+  site("private", "DIRECT");
+  ip("private", "DIRECT");
+  aclService("UnBan.list", "DIRECT");
 
   // FCM 还需要旧版 mobile-gtalk 域名和独立的推送 IP。
   site("googlefcm", "谷歌FCM");
@@ -311,7 +305,7 @@ function main(config) {
     "DOMAIN,sydney.bing.com,AI节点",
     "DOMAIN-SUFFIX,ai.azure.com,AI节点"
   );
-  site("google@cn", "全球直连");
+  site("google@cn", "DIRECT");
   site("youtube", "油管视频");
   site("google", "谷歌服务");
   site("netflix", "奈飞视频");
@@ -322,15 +316,15 @@ function main(config) {
   // 微软集合也包含 GitHub。保留 OneDrive 的进程和短链规则。
   site("github", "节点选择");
   site("gitlab", "节点选择");
-  aclService("OneDrive.list", "全球直连");
-  site("microsoft", "全球直连");
+  aclService("OneDrive.list", "DIRECT");
+  site("microsoft", "DIRECT");
   aclService("Apple.list", "苹果服务");
 
   // SteamCN 优先。下载清单还含 Epic 和 PlayStation，只直连其中的 Steam 资源。
-  aclService("Ruleset/SteamCN.list", "全球直连");
+  aclService("Ruleset/SteamCN.list", "DIRECT");
   const steam = registerSite("steam");
   const gameDownloads = registerSite("category-game-platforms-download");
-  rules.push(`AND,((RULE-SET,${steam}),(RULE-SET,${gameDownloads})),全球直连`);
+  rules.push(`AND,((RULE-SET,${steam}),(RULE-SET,${gameDownloads})),DIRECT`);
   // 仅分出 cmp、ext 连接服务器。cm.steampowered.com 仍由 SteamCN 直连。
   rules.push("DOMAIN-REGEX,^(cmp|ext)[0-9]+-[a-z]{3}[0-9]+\\.steamserver\\.net$,Steam 连接");
   routeSet(steam, "游戏平台");
@@ -351,19 +345,19 @@ function main(config) {
 
   // 只对 GFW 清单中的剩余域名走代理，其余继续匹配国内规则或漏网之鱼。
   site("gfw", "节点选择");
-  site("cn", "全球直连");
+  site("cn", "DIRECT");
   ip("google", "谷歌服务");
-  aclService("Providers/Download.yaml", "全球直连");
+  aclService("Providers/Download.yaml", "DIRECT");
   for (const app of [
     "aria2c", "fdm", "Folx", "NetTransport", "Thunder", "Transmission",
     "uTorrent", "WebTorrent", "WebTorrent Helper", "qbittorrent",
     "DownloadService", "Weiyun", "baidunetdisk"
   ]) {
-    rules.push(`PROCESS-NAME,${app}.exe,全球直连`);
+    rules.push(`PROCESS-NAME,${app}.exe,DIRECT`);
   }
 
   // 仅最后的国内 IP 判断允许触发解析，延续原 GEOIP,CN 的兜底行为。
-  ip("cn", "全球直连", false);
+  ip("cn", "DIRECT", false);
   rules.push("MATCH,漏网之鱼");
   config["rule-providers"] = providers;
   config.rules = rules;

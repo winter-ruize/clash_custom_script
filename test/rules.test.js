@@ -38,6 +38,8 @@ test("美国缩写兼容大小写、编号、分隔符及中文标签", () => {
 
 test("规则引用有效，规则集和缓存路径没有重复或遗漏", () => {
   const policies = new Set(groups.map(group => group.name));
+  assert.ok(!policies.has("全球直连"));
+  policies.add("DIRECT");
   const references = new Set();
   const standalone = new Set();
   for (const rule of rules) {
@@ -77,9 +79,9 @@ test("专用分组先于覆盖相同服务的通用规则", () => {
   const ai = position("RULE-SET,geosite-category-ai-!cn,AI节点");
   const github = position("RULE-SET,geosite-github,节点选择");
   assert.ok(ai < google && ai < github);
-  assert.ok(github < position("RULE-SET,geosite-microsoft,全球直连"));
+  assert.ok(github < position("RULE-SET,geosite-microsoft,DIRECT"));
   assert.ok(position("RULE-SET,geosite-googlefcm,谷歌FCM") < google);
-  assert.ok(position("RULE-SET,geosite-google@cn,全球直连") < google);
+  assert.ok(position("RULE-SET,geosite-google@cn,DIRECT") < google);
   assert.ok(position("RULE-SET,geosite-youtube,油管视频") < google);
   assert.ok(position("RULE-SET,geosite-netflix,奈飞视频") < position("RULE-SET,acl-ProxyMedia,国外媒体"));
 });
@@ -87,17 +89,17 @@ test("专用分组先于覆盖相同服务的通用规则", () => {
 test("SteamCN 和下载交集优先直连，连接服务器先于通用 Steam 规则", () => {
   const downloads = "geosite-category-game-platforms-download";
   assert.match(providers[downloads].url, /\/geosite\/category-game-platforms-download\.mrs$/);
-  const intersection = position(`AND,((RULE-SET,geosite-steam),(RULE-SET,${downloads})),全球直连`);
-  assert.ok(position("RULE-SET,acl-SteamCN,全球直连") < intersection);
+  const intersection = position(`AND,((RULE-SET,geosite-steam),(RULE-SET,${downloads})),DIRECT`);
+  assert.ok(position("RULE-SET,acl-SteamCN,DIRECT") < intersection);
   const connection = rules.findIndex(rule => rule.endsWith(",Steam 连接"));
   assert.ok(intersection < connection && connection < position("RULE-SET,geosite-steam,游戏平台"));
   assert.ok(!rules.some(rule => rule.startsWith(`RULE-SET,${downloads},`)));
 });
 
-test("Steam 连接默认跟随全球直连，可切回游戏平台，仅匹配 cmp 和 ext 连接主机", () => {
+test("Steam 连接默认直连，可切回游戏平台，仅匹配 cmp 和 ext 连接主机", () => {
   const group = groups.find(group => group.name === "Steam 连接");
   assert.equal(group.type, "select");
-  assert.deepEqual([...group.proxies], ["全球直连", "游戏平台"]);
+  assert.deepEqual([...group.proxies], ["DIRECT", "游戏平台"]);
 
   const connections = rules.filter(rule => rule.endsWith(",Steam 连接"));
   assert.equal(connections.length, 1);
@@ -126,8 +128,8 @@ test("保留订阅的 DNS 设置，未配置时不新增 DNS", () => {
 
 test("保留用户例外、国内 IP 解析及默认直连兜底", () => {
   assert.equal(rules[0], "DOMAIN-SUFFIX,agentrouter.org,节点选择");
-  assert.ok(position("RULE-SET,geosite-gfw,节点选择") < position("RULE-SET,geosite-cn,全球直连"));
-  assert.equal(rules.at(-2), "RULE-SET,geoip-cn,全球直连");
+  assert.ok(position("RULE-SET,geosite-gfw,节点选择") < position("RULE-SET,geosite-cn,DIRECT"));
+  assert.equal(rules.at(-2), "RULE-SET,geoip-cn,DIRECT");
   assert.equal(rules.at(-1), "MATCH,漏网之鱼");
   assert.equal(groups.find(group => group.name === "漏网之鱼").proxies[0], "DIRECT");
 });
