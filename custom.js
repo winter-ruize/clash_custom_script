@@ -136,9 +136,9 @@ function main(config) {
   const policyProxyOptions = pick(["自动选择", ...nodeGroupNames, "手动切换", "DIRECT"]);
   const proxyFirstOptions = pick(["节点选择", "自动选择", ...nodeGroupNames, "手动切换", "DIRECT"]);
   const directFirstOptions = pick(["DIRECT", "节点选择", "自动选择", ...nodeGroupNames, "手动切换"]);
-  // AI 默认选择现有美国分组，优先非高倍；没有美国分组时沿用代理优先选项。
+  // AI 和 TikTok 默认选择现有美国分组，优先非高倍；没有美国分组时沿用代理优先选项。
   const usGroupNames = (protocolGroupsByRegion.get("美国节点") || []).map((group) => group.name);
-  const aiProxyOptions = pick([
+  const usFirstOptions = pick([
     ...usGroupNames.filter((name) => !name.endsWith("高倍")),
     ...usGroupNames.filter((name) => name.endsWith("高倍")),
     ...proxyFirstOptions
@@ -182,13 +182,19 @@ function main(config) {
       name: "AI节点",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Bot.png",
       type: "select",
-      proxies: aiProxyOptions
+      proxies: usFirstOptions
     },
     {
       name: "油管视频",
       icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/YouTube.png",
       type: "select",
       proxies: proxyFirstOptions
+    },
+    {
+      name: "TikTok",
+      icon: "https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/TikTok.png",
+      type: "select",
+      proxies: usFirstOptions
     },
     {
       name: "游戏平台",
@@ -307,6 +313,7 @@ function main(config) {
   );
   site("google@cn", "DIRECT");
   site("youtube", "油管视频");
+  site("tiktok", "TikTok");
   site("google", "谷歌服务");
   site("netflix", "奈飞视频");
   ip("netflix", "奈飞视频");

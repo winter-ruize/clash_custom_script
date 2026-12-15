@@ -36,6 +36,20 @@ test("美国缩写兼容大小写、编号、分隔符及中文标签", () => {
   assert.equal(options.get("AI节点")[0], "美国节点ss");
 });
 
+test("TikTok 与 AI 节点使用相同的美国优先顺序，无美国节点时回退到节点选择", () => {
+  const group = groups.find(group => group.name === "TikTok");
+  assert.equal(group?.type, "select");
+  for (const [names, expected] of [
+    [["US 2x", "US 01", "日本"], "美国节点ss"],
+    [["US 2x", "日本"], "美国节点ss高倍"],
+    [["日本"], "节点选择"]
+  ]) {
+    const options = groupOptions(names);
+    assert.equal(options.get("TikTok")[0], expected);
+    assert.deepEqual(options.get("TikTok"), options.get("AI节点"));
+  }
+});
+
 test("规则引用有效，规则集和缓存路径没有重复或遗漏", () => {
   const policies = new Set(groups.map(group => group.name));
   assert.ok(!policies.has("全球直连"));
@@ -84,6 +98,11 @@ test("专用分组先于覆盖相同服务的通用规则", () => {
   assert.ok(position("RULE-SET,geosite-google@cn,DIRECT") < google);
   assert.ok(position("RULE-SET,geosite-youtube,油管视频") < google);
   assert.ok(position("RULE-SET,geosite-netflix,奈飞视频") < position("RULE-SET,acl-ProxyMedia,国外媒体"));
+  const tiktok = position("RULE-SET,geosite-tiktok,TikTok");
+  assert.match(providers["geosite-tiktok"].url, /\/geosite\/tiktok\.mrs$/);
+  assert.ok(tiktok < position("RULE-SET,acl-ChinaMedia,国内媒体"));
+  assert.ok(tiktok < position("RULE-SET,acl-ProxyMedia,国外媒体"));
+  assert.ok(tiktok < position("RULE-SET,geosite-gfw,节点选择"));
 });
 
 test("SteamCN 和下载交集优先直连，连接服务器先于通用 Steam 规则", () => {
