@@ -1,0 +1,82 @@
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const script = readFileSync(join(__dirname, "..", "custom.js"), "utf8");
+const main = vm.runInNewContext(script + "\nmain");
+const config = main({ proxies: [{ name: "US 01", type: "ss" }] });
+const { rules, "rule-providers": providers, "proxy-groups": groups } = config;
+
+function position(rule) {
+  const index = rules.indexOf(rule);
+  assert.notEqual(index, -1, rule);
+  return index;
+}
+
+test("规则引用有效，规则集和缓存路径没有重复或遗漏", () => {
+  const policies = new Set(groups.map(group => group.name));
+  const references = new Set();
+  const standalone = new Set();
+  for (const rule of rules) {
+    const parts = rule.split(",");
+    const policy = parts.at(-1) === "no-resolve" ? parts.at(-2) : parts.at(-1);
+    assert.ok(policies.has(policy), rule);
+    // 同一规则集可以参与逻辑判断，再由独立规则兜底。
+    for (const [, name] of rule.matchAll(/(?:^|\()RULE-SET,([^,)]+)/g)) {
+      references.add(name);
+    }
+    if (parts[0] === "RULE-SET") {
+      assert.ok(!standalone.has(parts[1]), rule);
+      standalone.add(parts[1]);
+    }
+  }
+  assert.deepEqual(references, new Set(Object.keys(providers)));
+  const paths = Object.values(providers).map(provider => provider.path);
+  assert.equal(new Set(paths).size, paths.length);
+});
+
+test("MetaCubeX 域名和 IP 用独立 MRS，ACL4SSR 按文件内容解析", () => {
+  for (const { url, format, behavior } of Object.values(providers)) {
+    if (url.includes("/MetaCubeX/")) {
+      assert.match(url, /@meta\/geo\/(geosite|geoip)\/.+\.mrs$/);
+      assert.equal(format, "mrs");
+      assert.equal(behavior, url.includes("/geoip/") ? "ipcidr" : "domain");
+    } else {
+      assert.match(url, /\/ACL4SSR\/ACL4SSR@master\/Clash\/.+\.(list|yaml)$/);
+      assert.equal(format, url.endsWith(".yaml") ? "yaml" : "text");
+      assert.equal(behavior, "classical");
+    }
+  }
+});
+
+test("专用分组先于覆盖相同服务的通用规则", () => {
+  const google = position("RULE-SET,geosite-google,谷歌服务");
+  const ai = position("RULE-SET,geosite-category-ai-!cn,AI节点");
+  const github = position("RULE-SET,geosite-github,节点选择");
+  assert.ok(ai < google && ai < github);
+  assert.ok(github < position("RULE-SET,geosite-microsoft,全球直连"));
+  assert.ok(position("RULE-SET,geosite-googlefcm,谷歌FCM") < google);
+  assert.ok(position("RULE-SET,geosite-google@cn,全球直连") < google);
+  assert.ok(position("RULE-SET,geosite-youtube,油管视频") < google);
+  assert.ok(position("RULE-SET,geosite-netflix,奈飞视频") < position("RULE-SET,acl-ProxyMedia,国外媒体"));
+});
+
+test("SteamCN 优先，Steam 与游戏下载清单的交集直连，其余 Steam 走游戏平台", () => {
+  const downloads = "geosite-category-game-platforms-download";
+  assert.match(providers[downloads].url, /\/geosite\/category-game-platforms-download\.mrs$/);
+  const intersection = position(`AND,((RULE-SET,geosite-steam),(RULE-SET,${downloads})),全球直连`);
+  assert.ok(position("RULE-SET,acl-SteamCN,全球直连") < intersection);
+  assert.ok(intersection < position("RULE-SET,geosite-steam,游戏平台"));
+  assert.ok(!rules.some(rule => rule.startsWith(`RULE-SET,${downloads},`)));
+  assert.ok(!rules.some(rule => /^DOMAIN[^,]*,[^,]*steam/i.test(rule)));
+});
+
+test("保留用户例外、国内 IP 解析及默认直连兜底", () => {
+  assert.equal(rules[0], "DOMAIN-SUFFIX,agentrouter.org,节点选择");
+  assert.ok(position("RULE-SET,geosite-gfw,节点选择") < position("RULE-SET,geosite-cn,全球直连"));
+  assert.equal(rules.at(-2), "RULE-SET,geoip-cn,全球直连");
+  assert.equal(rules.at(-1), "MATCH,漏网之鱼");
+  assert.equal(groups.find(group => group.name === "漏网之鱼").proxies[0], "DIRECT");
+});

@@ -254,258 +254,109 @@ function main(config) {
 
   config["proxy-groups"] = proxyGroups;
 
-  config["rule-providers"] = {
-    LocalAreaNetwork: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/LocalAreaNetwork.list",
-      path: "./ruleset/LocalAreaNetwork.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    UnBan: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/UnBan.list",
-      path: "./ruleset/UnBan.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    GoogleServer: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Google.list",
-      path: "./ruleset/Google.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    GoogleFCM: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/GoogleFCM.list",
-      path: "./ruleset/GoogleFCM.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    GoogleCN: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/GoogleCN.list",
-      path: "./ruleset/GoogleCN.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    SteamCN: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/SteamCN.list",
-      path: "./ruleset/SteamCN.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Bing: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Bing.list",
-      path: "./ruleset/Bing.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    OneDrive: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/OneDrive.list",
-      path: "./ruleset/OneDrive.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Microsoft: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Microsoft.list",
-      path: "./ruleset/Microsoft.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Apple: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Apple.list",
-      path: "./ruleset/Apple.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Telegram: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Telegram.list",
-      path: "./ruleset/Telegram.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    "AI平台-国外": {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/AI.list",
-      path: "./ruleset/AI.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    NetEaseMusic: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/NetEaseMusic.list",
-      path: "./ruleset/NetEaseMusic.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Epic: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Epic.list",
-      path: "./ruleset/Epic.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Origin: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Origin.list",
-      path: "./ruleset/Origin.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Sony: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Sony.list",
-      path: "./ruleset/Sony.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Steam: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Steam.list",
-      path: "./ruleset/Steam.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Nintendo: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Nintendo.list",
-      path: "./ruleset/Nintendo.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    YouTube: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/YouTube.list",
-      path: "./ruleset/YouTube.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Netflix: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Netflix.list",
-      path: "./ruleset/Netflix.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Bahamut: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Bahamut.list",
-      path: "./ruleset/Bahamut.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    ChinaMedia: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ChinaMedia.list",
-      path: "./ruleset/ChinaMedia.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    ProxyMedia: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ProxyMedia.list",
-      path: "./ruleset/ProxyMedia.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    ProxyGFWlist: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ProxyGFWlist.list",
-      path: "./ruleset/ProxyGFWlist.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    ChinaDomain: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ChinaDomain.list",
-      path: "./ruleset/ChinaDomain.list",
-      behavior: "domain",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    ChinaCompanyIp: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ChinaCompanyIp.list",
-      path: "./ruleset/ChinaCompanyIp.list",
-      behavior: "ipcidr",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    },
-    Download: {
-      url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Download.list",
-      path: "./ruleset/Download.list",
-      behavior: "classical",
-      interval: 86400,
-      format: "text",
-      type: "http"
-    }
+  // 规则下载入口与图标分开，便于单独更换镜像。
+  const ruleCdn = "https://cdn.jsdelivr.net/gh";
+  const meta = `${ruleCdn}/MetaCubeX/meta-rules-dat@meta/geo`;
+  const acl = `${ruleCdn}/ACL4SSR/ACL4SSR@master/Clash`;
+  const providers = {};
+  const rules = ["DOMAIN-SUFFIX,agentrouter.org,节点选择"];
+
+  // 将注册和匹配分开，允许逻辑规则引用同一份缓存。
+  const registerSet = (name, url, behavior, format) => {
+    providers[name] = {
+      type: "http",
+      url,
+      path: `./ruleset/${name}.${format === "text" ? "list" : format}`,
+      behavior,
+      format,
+      interval: 86400
+    };
+    return name;
   };
-  config["rules"] = [
-    "DOMAIN-SUFFIX,agentrouter.org,节点选择",
-    "RULE-SET,LocalAreaNetwork,全球直连",
-    "RULE-SET,UnBan,全球直连",
-    "RULE-SET,GoogleServer,谷歌服务",
-    "RULE-SET,GoogleFCM,谷歌FCM",
-    "RULE-SET,GoogleCN,全球直连",
-    // Steam 的目录查询和客户端连接跟随下载流量，商店和社区仍走游戏平台。
-    "DOMAIN,api.steampowered.com,全球直连",
-    "DOMAIN-SUFFIX,steamserver.net,全球直连",
-    // SteamCN 未收录这个备用下载域名，仅匹配 SteamPipe。
-    "DOMAIN,steampipe.akamaized.net,全球直连",
-    "RULE-SET,SteamCN,全球直连",
-    "RULE-SET,Bing,全球直连",
-    "RULE-SET,OneDrive,全球直连",
-    "RULE-SET,Microsoft,全球直连",
-    "RULE-SET,Apple,苹果服务",
-    "RULE-SET,AI平台-国外,AI节点",
-    "RULE-SET,Epic,游戏平台",
-    "RULE-SET,Origin,游戏平台",
-    "RULE-SET,Sony,游戏平台",
-    "RULE-SET,Steam,游戏平台",
-    "RULE-SET,Nintendo,游戏平台",
-    "RULE-SET,YouTube,油管视频",
-    "RULE-SET,Netflix,奈飞视频",
-    "RULE-SET,ChinaMedia,国内媒体",
-    "RULE-SET,ProxyMedia,国外媒体",
-    "RULE-SET,Telegram,节点选择",
-    "RULE-SET,ProxyGFWlist,节点选择",
-    "RULE-SET,ChinaDomain,全球直连",
-    "RULE-SET,ChinaCompanyIp,全球直连",
-    "RULE-SET,Download,全球直连",
-    "GEOIP,CN,全球直连",
-    "MATCH,漏网之鱼"
-  ];
+  const routeSet = (name, policy, noResolve = false) => {
+    rules.push(`RULE-SET,${name},${policy}${noResolve ? ",no-resolve" : ""}`);
+  };
+  const registerSite = (tag) =>
+    registerSet(`geosite-${tag}`, `${meta}/geosite/${tag}.mrs`, "domain", "mrs");
+  const site = (tag, policy) => routeSet(registerSite(tag), policy);
+  const ip = (tag, policy, noResolve = true) => {
+    const name = registerSet(`geoip-${tag}`, `${meta}/geoip/${tag}.mrs`, "ipcidr", "mrs");
+    routeSet(name, policy, noResolve);
+  };
+  const aclService = (file, policy) => {
+    const name = file.split("/").pop().replace(/\.[^.]+$/, "");
+    const format = file.endsWith(".yaml") ? "yaml" : "text";
+    routeSet(registerSet(`acl-${name}`, `${acl}/${file}`, "classical", format), policy);
+  };
+
+  site("private", "全球直连");
+  ip("private", "全球直连");
+  aclService("UnBan.list", "全球直连");
+
+  // FCM 还需要旧版 mobile-gtalk 域名和独立的推送 IP。
+  site("googlefcm", "谷歌FCM");
+  aclService("Ruleset/GoogleFCM.list", "谷歌FCM");
+
+  // AI 优先于 Google、GitHub 和微软，仅补充上游未覆盖的服务域名。
+  site("category-ai-!cn", "AI节点");
+  rules.push(
+    "DOMAIN,api.together.xyz,AI节点",
+    "DOMAIN,sydney.bing.com,AI节点",
+    "DOMAIN-SUFFIX,ai.azure.com,AI节点"
+  );
+  site("google@cn", "全球直连");
+  site("youtube", "油管视频");
+  site("google", "谷歌服务");
+  site("netflix", "奈飞视频");
+  ip("netflix", "奈飞视频");
+  site("telegram", "节点选择");
+  ip("telegram", "节点选择");
+
+  // 微软集合也包含 GitHub。保留 OneDrive 的进程和短链规则。
+  site("github", "节点选择");
+  site("gitlab", "节点选择");
+  aclService("OneDrive.list", "全球直连");
+  site("microsoft", "全球直连");
+  aclService("Apple.list", "苹果服务");
+
+  // SteamCN 优先。下载清单还含 Epic 和 PlayStation，只直连其中的 Steam 资源。
+  aclService("Ruleset/SteamCN.list", "全球直连");
+  const steam = registerSite("steam");
+  const gameDownloads = registerSite("category-game-platforms-download");
+  rules.push(`AND,((RULE-SET,${steam}),(RULE-SET,${gameDownloads})),全球直连`);
+  routeSet(steam, "游戏平台");
+
+  site("epicgames", "游戏平台");
+  site("ea", "游戏平台");
+  site("nintendo", "游戏平台");
+  aclService("Ruleset/Sony.list", "游戏平台");
+
+  // ACL4SSR 的 YAML 版跳过了 Mihomo 不支持的 URL-REGEX，也注释了进程规则。
+  aclService("Providers/ChinaMedia.yaml", "国内媒体");
+  aclService("Providers/ProxyMedia.yaml", "国外媒体");
+  rules.push(
+    "PROCESS-NAME,com.viu.pad,国外媒体",
+    "PROCESS-NAME,com.viu.phone,国外媒体",
+    "PROCESS-NAME,com.vuclip.viu,国外媒体"
+  );
+
+  // 只对 GFW 清单中的剩余域名走代理，其余继续匹配国内规则或漏网之鱼。
+  site("gfw", "节点选择");
+  site("cn", "全球直连");
+  ip("google", "谷歌服务");
+  aclService("Providers/Download.yaml", "全球直连");
+  for (const app of [
+    "aria2c", "fdm", "Folx", "NetTransport", "Thunder", "Transmission",
+    "uTorrent", "WebTorrent", "WebTorrent Helper", "qbittorrent",
+    "DownloadService", "Weiyun", "baidunetdisk"
+  ]) {
+    rules.push(`PROCESS-NAME,${app}.exe,全球直连`);
+  }
+
+  // 仅最后的国内 IP 判断允许触发解析，延续原 GEOIP,CN 的兜底行为。
+  ip("cn", "全球直连", false);
+  rules.push("MATCH,漏网之鱼");
+  config["rule-providers"] = providers;
+  config.rules = rules;
   return config;
 }
